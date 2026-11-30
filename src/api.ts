@@ -71,7 +71,15 @@ export interface QueryResponse {
   latest?: Record<string, Latest>;
 }
 
-export type Metric = 'occupancyRate' | 'turnover' | 'dwell' | 'reporting' | 'occupancyByHour';
+export type Metric =
+  | 'occupancyRate'
+  | 'turnover'
+  | 'dwell'
+  | 'reporting'
+  | 'occupancyByHour'
+  | 'parking'
+  | 'arrivalsByHour'
+  | 'stayLengths';
 
 /** One cell of `occupancyByHour`: ISO weekday (1 = Monday) by hour. */
 export interface MatrixCell {
@@ -89,6 +97,12 @@ export interface MetricQuery {
   applicationId?: string;
   devices?: string[];
   interval?: string;
+  /** Read this far back from the range's end (`28d`), for a weekly pattern on a board showing a day. */
+  lookback?: string;
+  /** How long a reading holds before silence ends a stay (`35m`). */
+  holdFor?: string;
+  /** The IANA zone hours and weekdays are counted in; the browser's unless set. */
+  timezone?: string;
 }
 
 export interface MetricResponse {
@@ -98,6 +112,10 @@ export interface MetricResponse {
   /** Absent for `occupancyByHour`, which answers with `matrix`. */
   series?: Array<{ t: string; value: number | null; samples?: number }>;
   matrix?: MatrixCell[];
+  /** `parking`: figures by name. */
+  values?: Record<string, number | null>;
+  /** `arrivalsByHour`, `stayLengths`: a value per category, in order. */
+  categories?: Array<{ name: string; value: number }>;
 }
 
 export interface LiveDevice {

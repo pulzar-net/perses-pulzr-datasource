@@ -135,6 +135,25 @@ describe('PulzrMetricQuery occupancyByHour', () => {
   });
 });
 
+describe('PulzrMetricQuery parking', () => {
+  it('reads figures and categories as a series each, one point at the range end, in the browser zone', async () => {
+    const metric = vi.fn().mockResolvedValue({ metric: 'parking', unit: null, values: { Occupied: 42.1, Stays: 4 } });
+    const ctx = context({ metric });
+    const data = await PulzrMetricQuery.getTimeSeriesData(
+      { metric: 'parking', field: 'park_status', equals: 1, lookback: '28d' },
+      ctx,
+    );
+    expect(metric.mock.calls[0]![0]).toMatchObject({ lookback: '28d', timezone: expect.any(String) });
+    expect(data.series.map((s) => [s.name, s.values])).toEqual([
+      ['Occupied', [[ctx.timeRange.end.getTime(), 42.1]]],
+      ['Stays', [[ctx.timeRange.end.getTime(), 4]]],
+    ]);
+    const hours = vi.fn().mockResolvedValue({ metric: 'arrivalsByHour', unit: null, categories: [{ name: '9 AM', value: 10 }] });
+    const byHour = await PulzrMetricQuery.getTimeSeriesData({ metric: 'arrivalsByHour', field: 'park_status' }, context({ metric: hours }));
+    expect(byHour.series[0]?.name).toBe('9 AM');
+  });
+});
+
 describe('PulzrFieldQuery names and scale', () => {
   it('applies display names and the scale to what the API answered', async () => {
     const query = vi.fn().mockResolvedValue(answer);

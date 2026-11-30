@@ -7,7 +7,7 @@ Sensor readings from [Pulzr Net](https://app.pulzr.net) on [Perses](https://pers
 | `PulzrDatasource` | Datasource | Where Pulzr Net is, and how requests reach it |
 | `PulzrFieldQuery` | TimeSeriesQuery | Decoded fields, bucketed and aggregated (mean, time-weighted mean, min, max, p95, rises, …), with an optional target band, display names, a scale, and device positions for a map |
 | `PulzrSqlQuery` | TimeSeriesQuery | A read-only SQL SELECT over your readings, `$from` and `$to` set to the dashboard's range |
-| `PulzrMetricQuery` | TimeSeriesQuery | Occupancy rate, turnover, dwell and sensors reporting over time; occupancy by weekday and hour as a grid in `metadata.matrix` |
+| `PulzrMetricQuery` | TimeSeriesQuery | Occupancy rate, turnover, dwell and sensors reporting over time; occupancy by weekday and hour as a grid in `metadata.matrix`; a parking sensor's figures (`parking`: occupied, stays, typical and longest stay) and categories (`arrivalsByHour`, `stayLengths`) as a series each, one point at the range's end. `lookback` (`28d`) reads that far back from the range's end, for a weekly pattern on a board showing a day; hours and weekdays are counted in the viewer's timezone |
 | `PulzrChangeAnnotation` | Annotation | Marks every change of up to four fields, such as a recipe stage or a mode |
 | `PulzrDeviceVariable` | Variable | The devices heard in the last 30 days, by name |
 

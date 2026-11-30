@@ -1,0 +1,1 @@
+{ "kind": "PulzrMetricQuery", "spec": { "metric": "arrivalsByHour", "field": "park_status", "equals": 1, "devices": "$device", "lookback": "28d", "holdFor": "2100s", "timezone": "America/New_York" } }

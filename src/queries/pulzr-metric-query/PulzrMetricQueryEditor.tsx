@@ -12,6 +12,9 @@ const METRICS: Array<{ value: Metric; label: string }> = [
   { value: 'dwell', label: 'Dwell (mean minutes)' },
   { value: 'reporting', label: 'Sensors reporting' },
   { value: 'occupancyByHour', label: 'Occupancy by weekday and hour (%)' },
+  { value: 'parking', label: 'Parking: occupied, stays, typical and longest stay' },
+  { value: 'arrivalsByHour', label: 'Arrivals by hour of the day' },
+  { value: 'stayLengths', label: 'Stays by length' },
 ];
 
 export function PulzrMetricQueryEditor(props: OptionsEditorProps<PulzrMetricQuerySpec>): ReactElement {
@@ -72,6 +75,26 @@ export function PulzrMetricQueryEditor(props: OptionsEditorProps<PulzrMetricQuer
           placeholder="Auto"
           value={value.interval ?? ''}
           onChange={(event) => set({ interval: event.target.value || undefined })}
+          slotProps={readOnly}
+        />
+      </Stack>
+      <Stack direction="row" spacing={2}>
+        <TextField
+          fullWidth
+          label="Look back"
+          placeholder="The dashboard's range"
+          helperText="28d reads four weeks back from the range's end."
+          value={value.lookback ?? ''}
+          onChange={(event) => set({ lookback: event.target.value || undefined })}
+          slotProps={readOnly}
+        />
+        <TextField
+          fullWidth
+          label="Hold for"
+          placeholder="2h"
+          helperText="How long a reading holds before silence ends a stay."
+          value={value.holdFor ?? ''}
+          onChange={(event) => set({ holdFor: event.target.value || undefined })}
           slotProps={readOnly}
         />
       </Stack>

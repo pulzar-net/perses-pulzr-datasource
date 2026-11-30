@@ -42,7 +42,7 @@ export const getTimeSeriesData: TimeSeriesQueryPlugin<PulzrMetricQuerySpec>['get
   if (named) {
     return {
       timeRange: context.timeRange,
-      series: named.map(({ name, value }) => ({ name, values: [[at, value ?? null]] as [number, number | null][] })),
+      series: named.map(({ name, value }) => ({ name, values: [[at, value ?? null]] as Array<[number, number | null]> })),
       metadata: { unit: response.unit ?? undefined, description: response.description },
     };
   }

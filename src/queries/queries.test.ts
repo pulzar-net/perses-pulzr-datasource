@@ -148,8 +148,13 @@ describe('PulzrMetricQuery parking', () => {
       ['Occupied', [[ctx.timeRange.end.getTime(), 42.1]]],
       ['Stays', [[ctx.timeRange.end.getTime(), 4]]],
     ]);
-    const hours = vi.fn().mockResolvedValue({ metric: 'arrivalsByHour', unit: null, categories: [{ name: '9 AM', value: 10 }] });
-    const byHour = await PulzrMetricQuery.getTimeSeriesData({ metric: 'arrivalsByHour', field: 'park_status' }, context({ metric: hours }));
+    const hours = vi
+      .fn()
+      .mockResolvedValue({ metric: 'arrivalsByHour', unit: null, categories: [{ name: '9 AM', value: 10 }] });
+    const byHour = await PulzrMetricQuery.getTimeSeriesData(
+      { metric: 'arrivalsByHour', field: 'park_status' },
+      context({ metric: hours }),
+    );
     expect(byHour.series[0]?.name).toBe('9 AM');
   });
 });
@@ -158,11 +163,12 @@ describe('PulzrFieldQuery names and scale', () => {
   it('applies display names and the scale to what the API answered', async () => {
     const query = vi.fn().mockResolvedValue(answer);
     const data = await PulzrFieldQuery.getTimeSeriesData(
-      { field: 'temperature', names: { value: 'Chamber' }, scale: 2 },
+      { field: 'temperature', names: { value: 'Chamber' }, scale: 2, offset: 0 },
       context({ query }),
     );
     expect(query.mock.calls[0]![0].query).not.toHaveProperty('names');
     expect(query.mock.calls[0]![0].query).not.toHaveProperty('scale');
+    expect(query.mock.calls[0]![0].query).not.toHaveProperty('offset');
     expect(data.series[0]).toMatchObject({
       formattedName: 'Chamber',
       values: [[Date.parse('2026-11-05T00:00:00Z'), 43]],

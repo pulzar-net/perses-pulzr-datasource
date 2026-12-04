@@ -16,4 +16,6 @@ export interface PulzrFieldQuerySpec extends Omit<FieldQuery, 'devices' | 'annot
   names?: Record<string, string>;
   /** Multiply every value, e.g. by 1000 to show kWh as Wh. */
   scale?: number;
+  /** Added after `scale`: Celsius as Fahrenheit is scale 1.8, offset 32. */
+  offset?: number;
 }

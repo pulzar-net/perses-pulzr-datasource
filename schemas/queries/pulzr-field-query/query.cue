@@ -10,12 +10,12 @@ import (
 kind: "PulzrFieldQuery"
 spec: close({
 	ds.#selector
-	field:       strings.MinRunes(1)
-	fields?:     [...strings.MinRunes(1)] & list.MinItems(1)
-	aggregate?:  "mean" | "min" | "max" | "sum" | "count" | "last" | "median" | "p95" | "timeWeighted" | "rises"
-	interval?:   common.#duration
-	devices?:    common.#devices
-	groupBy?:    "device" | "none"
+	field: strings.MinRunes(1)
+	fields?: [...strings.MinRunes(1)] & list.MinItems(1)
+	aggregate?: "mean" | "min" | "max" | "sum" | "count" | "last" | "median" | "p95" | "timeWeighted" | "rises"
+	interval?:  common.#duration
+	devices?:   common.#devices
+	groupBy?:   "device" | "none"
 	filter?: [...close({
 		field: strings.MinRunes(1)
 		op:    "eq" | "ne" | "gt" | "gte" | "lt" | "lte"
@@ -25,8 +25,10 @@ spec: close({
 	positions?:    bool
 	names?: [string]: strings.MinRunes(1)
 	scale?: number & !=0
-	holdFor?:      common.#duration
-	band?:         close({lo: #edge, hi: #edge}) | close({center: #edge, spread: #edge})
+	// Added after scale: Celsius as Fahrenheit is scale 1.8, offset 32.
+	offset?:  number
+	holdFor?: common.#duration
+	band?: close({lo: #edge, hi: #edge}) | close({center: #edge, spread: #edge})
 })
 
 // A field, carried forward, or a fixed number.

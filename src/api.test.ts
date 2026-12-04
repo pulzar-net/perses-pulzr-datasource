@@ -63,7 +63,9 @@ describe('toTimeSeries', () => {
   });
 });
 
-const state = (value: string | string[]): VariableStateMap => ({ device: { value, loading: false } });
+const state = (value: string | string[]): VariableStateMap => ({
+  device: { value, loading: false },
+});
 
 describe('resolveDevices', () => {
   it('passes DevEUIs through', () => {
@@ -94,7 +96,16 @@ describe('relabel', () => {
         ] as Array<[number, number | null]>,
       },
     ],
-    metadata: { latest: { 'do.heater': { value: 0.25, time: '', since: null, sinceAtLeast: false } } },
+    metadata: {
+      latest: {
+        'do.heater': {
+          value: 0.25,
+          time: '',
+          since: null,
+          sinceAtLeast: false,
+        },
+      },
+    },
   };
 
   it('names series and scales every value, current ones included', () => {
@@ -110,7 +121,31 @@ describe('relabel', () => {
     expect(latest['do.heater']!.value).toBe(25);
   });
 
+  it('shifts by the offset after the scale: Celsius as Fahrenheit', () => {
+    const data = {
+      series: [
+        {
+          name: 't',
+          values: [
+            [1, 20],
+            [2, null],
+          ] as Array<[number, number | null]>,
+        },
+      ],
+      metadata: { latest: { t: { value: 0 } } },
+    } as never;
+    const out = relabel(data, undefined, 1.8, 32);
+    expect(out.series[0]!.values).toEqual([
+      [1, 68],
+      [2, null],
+    ]);
+    expect((out.metadata as { latest: Record<string, { value: number }> }).latest.t!.value).toBe(32);
+  });
+
   it('leaves data alone without names or a scale', () => {
-    expect(relabel(data)).toEqual({ ...data, series: [{ ...data.series[0], formattedName: undefined }] });
+    expect(relabel(data)).toEqual({
+      ...data,
+      series: [{ ...data.series[0], formattedName: undefined }],
+    });
   });
 });

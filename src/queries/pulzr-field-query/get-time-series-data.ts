@@ -12,7 +12,7 @@ export const getTimeSeriesData: TimeSeriesQueryPlugin<PulzrFieldQuerySpec>['getT
 ) => {
   if (!spec.field && !spec.fields?.length) return { series: [] };
 
-  const { datasource, devices, positions, names, scale, ...query } = spec;
+  const { datasource, devices, positions, names, scale, offset, ...query } = spec;
   const client = await context.datasourceStore.getDatasourceClient<PulzrDatasourceClient>(
     datasource ?? DEFAULT_DATASOURCE,
   );
@@ -26,7 +26,7 @@ export const getTimeSeriesData: TimeSeriesQueryPlugin<PulzrFieldQuerySpec>['getT
     },
     abortSignal,
   );
-  const data = relabel(toTimeSeriesData(response, context.timeRange), names, scale);
+  const data = relabel(toTimeSeriesData(response, context.timeRange), names, scale, offset);
   if (!positions || query.groupBy !== 'device') return data;
   return { ...data, series: withPositions(data.series, await client.liveDevices(abortSignal)) };
 };

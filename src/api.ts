@@ -122,7 +122,11 @@ export interface LiveDevice {
   devEui: string;
   name: string;
   lastSeen: string;
-  location?: { latitude: number; longitude: number; source: 'device' | 'gateway' } | null;
+  location?: {
+    latitude: number;
+    longitude: number;
+    source: 'device' | 'gateway';
+  } | null;
 }
 
 export interface DeviceSummary {
@@ -133,7 +137,10 @@ export interface DeviceSummary {
 }
 
 /** The time range as net-api takes it. */
-export function apiTimeRange({ start, end }: AbsoluteTimeRange): { from: string; to: string } {
+export function apiTimeRange({ start, end }: AbsoluteTimeRange): {
+  from: string;
+  to: string;
+} {
   return { from: start.toISOString(), to: end.toISOString() };
 }
 
@@ -200,21 +207,29 @@ export function toTimeSeries(response: QueryResponse): TimeSeries[] {
 }
 
 /**
- * Display names, and every value multiplied by `scale`: the band and the
- * current values too, so a fraction drawn as a percentage is one everywhere.
+ * Display names, and every value multiplied by `scale` and then shifted by
+ * `offset`: the band and the current values too, so a fraction drawn as a
+ * percentage, or Celsius drawn as Fahrenheit (scale 1.8, offset 32), is one
+ * everywhere.
  */
-export function relabel(data: TimeSeriesData, names?: Record<string, string>, scale?: number): TimeSeriesData {
-  const times = (v: number | null): number | null => (v === null || !scale ? v : v * scale);
+export function relabel(
+  data: TimeSeriesData,
+  names?: Record<string, string>,
+  scale?: number,
+  offset?: number,
+): TimeSeriesData {
+  const changes = Boolean(scale) || Boolean(offset);
+  const times = (v: number | null): number | null => (v === null || !changes ? v : v * (scale || 1) + (offset || 0));
   const latest = data.metadata?.latest as Record<string, Latest> | undefined;
   return {
     ...data,
     series: data.series.map((s) => ({
       ...s,
       formattedName: names?.[s.name] ?? s.formattedName,
-      values: scale ? s.values.map(([t, v]) => [t, times(v)]) : s.values,
+      values: changes ? s.values.map(([t, v]) => [t, times(v)]) : s.values,
     })),
     metadata:
-      latest && scale
+      latest && changes
         ? {
             ...data.metadata,
             latest: Object.fromEntries(

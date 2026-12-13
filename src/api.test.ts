@@ -48,7 +48,7 @@ describe('toTimeSeries', () => {
     const [series] = toTimeSeries(answer());
     expect(series).toEqual({
       name: 'value',
-      labels: undefined,
+      labels: { name: 'value' },
       values: [
         [Date.parse('2026-11-05T00:00:00Z'), 1],
         [Date.parse('2026-11-05T00:30:00Z'), null],
@@ -59,7 +59,7 @@ describe('toTimeSeries', () => {
   it('adds the band edges as labelled series only when the answer has a band', () => {
     expect(toTimeSeries(answer())).toHaveLength(1);
     const withBand = toTimeSeries(answer({ band: true }));
-    expect(withBand.map((s) => s.labels)).toEqual([undefined, { band: 'lo' }, { band: 'hi' }]);
+    expect(withBand.map((s) => s.labels)).toEqual([{ name: 'value' }, { band: 'lo' }, { band: 'hi' }]);
   });
 });
 
@@ -119,6 +119,12 @@ describe('relabel', () => {
     });
     const latest = out.metadata!.latest as Record<string, { value: number }>;
     expect(latest['do.heater']!.value).toBe(25);
+  });
+
+  it('carries the display name into the name label, for a Table row', () => {
+    const labelled = { ...data, series: [{ ...data.series[0]!, labels: { name: 'do.heater' } }] };
+    expect(relabel(labelled, { 'do.heater': 'Heater' }).series[0]!.labels).toEqual({ name: 'Heater' });
+    expect(relabel(labelled).series[0]!.labels).toEqual({ name: 'do.heater' });
   });
 
   it('shifts by the offset after the scale: Celsius as Fahrenheit', () => {

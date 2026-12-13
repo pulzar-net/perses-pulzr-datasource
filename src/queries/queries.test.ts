@@ -81,8 +81,8 @@ describe('PulzrFieldQuery positions', () => {
     );
     expect(query.mock.calls[0]![0].query).not.toHaveProperty('positions');
     expect(data.series.map((s) => s.labels)).toEqual([
-      { devEui: 'a84041000181c061', latitude: '34.02', longitude: '-118.28' },
-      undefined,
+      { name: 'Bay 14', devEui: 'a84041000181c061', latitude: '34.02', longitude: '-118.28' },
+      { name: 'Bay 15' },
     ]);
   });
 });

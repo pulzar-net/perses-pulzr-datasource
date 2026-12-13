@@ -186,6 +186,8 @@ const BAND_KEYS = { __lo: 'lo', __hi: 'hi' } as const;
  * net-api answers `[{t, <key>: value}]` with the keys listed; Perses wants one
  * series per key. A band's edges become two more series, labelled
  * `band: lo|hi`, so a panel can draw them as an area rather than as lines.
+ * The others carry their key as `name`: a panel that builds rows from labels
+ * (Perses's Table) gets a row per field, with relabel's display name in it.
  */
 export function toTimeSeries(response: QueryResponse): TimeSeries[] {
   const points = response.series ?? [];
@@ -197,7 +199,7 @@ export function toTimeSeries(response: QueryResponse): TimeSeries[] {
       typeof point[key] === 'number' ? (point[key] as number) : null,
     ]),
   });
-  const series = (response.keys ?? []).map((key) => column(key, key));
+  const series = (response.keys ?? []).map((key) => column(key, key, { name: key }));
   if (response.band) {
     for (const [key, edge] of Object.entries(BAND_KEYS)) {
       series.push(column(key, `band ${edge}`, { band: edge }));
@@ -226,6 +228,7 @@ export function relabel(
     series: data.series.map((s) => ({
       ...s,
       formattedName: names?.[s.name] ?? s.formattedName,
+      labels: s.labels?.name !== undefined && names?.[s.name] ? { ...s.labels, name: names[s.name] } : s.labels,
       values: changes ? s.values.map(([t, v]) => [t, times(v)]) : s.values,
     })),
     metadata:

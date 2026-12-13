@@ -225,12 +225,15 @@ export function relabel(
   const latest = data.metadata?.latest as Record<string, Latest> | undefined;
   return {
     ...data,
-    series: data.series.map((s) => ({
-      ...s,
-      formattedName: names?.[s.name] ?? s.formattedName,
-      labels: s.labels?.name !== undefined && names?.[s.name] ? { ...s.labels, name: names[s.name] } : s.labels,
-      values: changes ? s.values.map(([t, v]) => [t, times(v)]) : s.values,
-    })),
+    series: data.series.map((s) => {
+      const display = names?.[s.name];
+      return {
+        ...s,
+        formattedName: display ?? s.formattedName,
+        labels: s.labels?.name !== undefined && display ? { ...s.labels, name: display } : s.labels,
+        values: changes ? s.values.map(([t, v]) => [t, times(v)]) : s.values,
+      };
+    }),
     metadata:
       latest && changes
         ? {
